@@ -12,6 +12,7 @@ import { pinoHttp } from "pino-http";
 import { logger } from "./lib/logger";
 import { createRateLimiter } from "./middleware/rateLimiter";
 import { notFoundMiddleware } from "./middleware/notFound";
+import { randomUUID } from "node:crypto";
 
 
 const app = express();
@@ -19,7 +20,12 @@ app.set("trust proxy", 2);
 app.disable("x-powered-by");
 app.use(pinoHttp({
     logger,
-    customProps: (req) => ({clientIp: (req.ip)}), 
+    customProps: (req) => ({clientIp: (req.ip)}),
+    genReqId: (req, res) => {
+        const id = randomUUID();
+        res.setHeader('X-Request-Id', id);
+        return id;
+    },
 }));
 app.use(helmet());
 
