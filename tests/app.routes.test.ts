@@ -23,5 +23,10 @@ describe("app level route tests", () =>{
         expect(response.body).toEqual({
             error: "Not found" 
         });
+    }),
+    it("requst-id header exists", async() =>{
+        const response = await request(app).get("/");
+
+        expect(response.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
     })
 })
